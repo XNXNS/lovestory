@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>설렘 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #fce7f3 0%, #e0e7ff 50%, #fae8ff 100%);
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+    }
+    .fade-in {
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .heart-beat {
+      animation: beat 1.2s infinite;
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.15); }
+    }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+  <!-- Main Container -->
+  <div id="app" class="w-full max-w-md glass rounded-3xl shadow-2xl overflow-hidden flex flex-col min-h-[680px]">
+    
+    <!-- Setup Screen -->
+    <div id="setup-screen" class="p-6 flex-1 flex flex-col justify-between fade-in">
+      <div>
+        <div class="text-center mb-6">
+          <div class="text-4xl mb-2 heart-beat inline-block">💖</div>
+          <h1 class="text-2xl font-bold text-gray-800">설렘 시뮬레이터</h1>
+          <p class="text-sm text-gray-500 mt-1">나만의 캐릭터와 자유롭게 이야기를 만들어 보세요</p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- Player Info -->
+          <div class="bg-white/70 p-4 rounded-2xl border border-pink-100">
+            <label class="block text-xs font-semibold text-pink-600 mb-2">나의 설정</label>
+            <input id="player-name" type="text" placeholder="당신의 이름 (예: 지수)" maxlength="10"
+              class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-pink-300 text-sm mb-2" />
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" onclick="selectGender('player', 'female')" id="p-female"
+                class="py-2 rounded-xl text-sm font-medium border border-pink-400 bg-pink-50 text-pink-700 transition">여자</button>
+              <button type="button" onclick="selectGender('player', 'male')" id="p-male"
+                class="py-2 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-600 transition">남자</button>
+            </div>
+          </div>
+
+          <!-- Partner Info -->
+          <div class="bg-white/70 p-4 rounded-2xl border border-indigo-100">
+            <label class="block text-xs font-semibold text-indigo-600 mb-2">상대방 설정</label>
+            <input id="partner-name" type="text" placeholder="상대의 이름 (예: 도윤)" maxlength="10"
+              class="w-full px-3 py-2 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-300 text-sm mb-2" />
+            <div class="grid grid-cols-2 gap-2 mb-3">
+              <button type="button" onclick="selectGender('partner', 'male')" id="t-male"
+                class="py-2 rounded-xl text-sm font-medium border border-indigo-400 bg-indigo-50 text-indigo-700 transition">남자</button>
+              <button type="button" onclick="selectGender('partner', 'female')" id="t-female"
+                class="py-2 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-600 transition">여자</button>
+            </div>
+
+            <label class="block text-xs font-medium text-gray-600 mb-1">상대 성격</label>
+            <select id="partner-personality" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 bg-white">
+              <option value="sweet">다정하고 스윗한 타입</option>
+              <option value="tsundere">겉은 시크하지만 속은 따뜻한 츤데레</option>
+              <option value="playful">장난기 많고 유쾌한 직진 타입</option>
+              <option value="cool">차분하고 어른스러운 쿨한 타입</option>
+            </select>
+          </div>
+
+          <!-- Background / Theme -->
+          <div class="bg-white/70 p-4 rounded-2xl border border-purple-100">
+            <label class="block text-xs font-semibold text-purple-600 mb-1">배경 / 세계관</label>
+            <select id="theme" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-purple-300 bg-white">
+              <option value="cafe">비 오는 날, 아늑한 동네 카페</option>
+              <option value="campus">벚꽃 흩날리는 대학교 캠퍼스</option>
+              <option value="office">야근 후 함께 걷는 도심 퇴근길</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <button onclick="startGame()"
+        class="w-full mt-6 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-indigo-500 text-white font-semibold shadow-lg hover:opacity-95 transition active:scale-[0.98]">
+        이야기 시작하기 ✨
+      </button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="game-screen" class="hidden flex-1 flex flex-col">
+      <!-- Top Bar -->
+      <div class="px-5 py-3.5 bg-white/80 border-b border-gray-100 flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div id="avatar" class="w-10 h-10 rounded-full bg-indigo-100 flex items-center justify-center text-xl shadow-sm">🧑</div>
+          <div>
+            <div id="header-name" class="font-bold text-gray-800 text-sm leading-tight">도윤</div>
+            <div id="header-sub" class="text-[11px] text-gray-500">EP. 1 / 6</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1 bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200">
+            <span class="text-xs">💗</span>
+            <span id="affection-score" class="text-xs font-bold text-pink-600">50</span>
+          </div>
+          <button onclick="resetGame()" class="text-xs text-gray-400 hover:text-gray-600">처음으로</button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full bg-gray-100 h-1.5">
+        <div id="affection-bar" class="bg-gradient-to-r from-pink-400 to-rose-500 h-1.5 transition-all duration-500" style="width: 50%"></div>
+      </div>
+
+      <!-- Chat / Story Area -->
+      <div id="chat-area" class="flex-1 p-5 overflow-y-auto space-y-3 max-h-[420px]"></div>
+
+      <!-- Choices / Ending Area -->
+      <div id="action-area" class="p-4 bg-white/80 border-t border-gray-100 space-y-2"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const state = {
+      playerName: '지수',
+      playerGender: 'female',
+      partnerName: '도윤',
+      partnerGender: 'male',
+      personality: 'sweet',
+      theme: 'cafe',
+      affection: 50,
+      step: 0
+    };
+
+    function selectGender(who, gender) {
+      if (who === 'player') {
+        state.playerGender = gender;
+        document.getElementById('p-female').className = gender === 'female'
+          ? 'py-2 rounded-xl text-sm font-medium border border-pink-400 bg-pink-50 text-pink-700 transition'
+          : 'py-2 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-600 transition';
+        document.getElementById('p-male').className = gender === 'male'
+          ? 'py-2 rounded-xl text-sm font-medium border border-blue-400 bg-blue-50 text-blue-700 transition'
+          : 'py-2 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-600 transition';
+      } else {
+        state.partnerGender = gender;
+        document.getElementById('t-male').className = gender === 'male'
+          ? 'py-2 rounded-xl text-sm font-medium border border-indigo-400 bg-indigo-50 text-indigo-700 transition'
+          : 'py-2 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-600 transition';
+        document.getElementById('t-female').className = gender === 'female'
+          ? 'py-2 rounded-xl text-sm font-medium border border-pink-400 bg-pink-50 text-pink-700 transition'
+          : 'py-2 rounded-xl text-sm font-medium border border-gray-200 bg-white text-gray-600 transition';
+      }
+    }
+
+    function getPersonaTone() {
+      const p = state.personality;
+      const t = state.partnerName;
+      const u = state.playerName;
+      if (p === 'tsundere') {
+        return {
+          greet: `"어... 왔어? 딱히 ${u} 기다린 건 아니고, 우연히 지나가던 길이었어."`,
+          mid: `"흥, 신경 쓰이게 하지 마. ...그래도 옆에 있으니까 좀 낫네."`,
+          confess: `"말로 잘 못 하겠는데... ${u}, 나 너랑 계속 같이 있고 싶어."`
+        };
+      }
+      if (p === 'playful') {
+        return {
+          greet: `"야호! ${u} 드디어 왔네? 오늘 나랑 놀 생각에 벌써 설레지?"`,
+          mid: `"오~ 방금 그 말 좀 심쿵인데? 책임질 수 있어?"`,
+          confess: `"장난 안 치고 진심으로 말할게. ${u}, 나 너 좋아해. 나랑 사귈래?"`
+        };
+      }
+      if (p === 'cool') {
+        return {
+          greet: `"${u}, 늦지 않게 왔네. 천천히 앉아."`,
+          mid: `"이상하게 너랑 있을 때가 제일 마음이 편해."`,
+          confess: `"신중하게 생각해 봤어. 내 옆자리는 ${u}, 너였으면 좋겠어."`
+        };
+      }
+      return {
+        greet: `"${u} 왔구나! 기다리고 있었어. 오늘 기분은 어때?"`,
+        mid: `"네 웃는 모습 보니까 나까지 기분이 좋아지네."`,
+        confess: `"${u}, 내 진심을 전할게. 너를 처음 본 순간부터 계속 좋아했어."`
+      };
+    }
+
+    function getEpisodes() {
+      const u = state.playerName;
+      const t = state.partnerName;
+      const tone = getPersonaTone();
+      const placeMap = {
+        cafe: '창밖으로 빗방울이 떨어지는 아늑한 카페',
+        campus: '벚꽃 잎이 흩날리는 벤치 옆',
+        office: '노을빛이 스며드는 도심 퇴근길'
+      };
+      const place = placeMap[state.theme];
+
+      return [
+        {
+          narration: `${place}. ${t}와(과) 단둘이 마주 섰다.`,
+          dialogue: tone.greet,
+          choices: [
+            { text: `"나도 보고 싶었어! 기다리게 해서 미안해."`, delta: 15, reply: `${t}의 얼굴에 옅은 미소가 번진다. "전혀, 오히려 이렇게 보니까 좋네."` },
+            { text: `"응, 그냥 보통이었어. 너는?"`, delta: 5, reply: `${t}이(가) 고개를 끄덕이며 부드럽게 시선을 맞춘다.` }
+          ]
+        },
+        {
+          narration: `어색함도 잠시, 두 사람 사이에 부드러운 침묵이 흐른다.`,
+          dialogue: `"혹시 오늘 시간 괜찮으면, 잠깐 더 같이 있을까?"`,
+          choices: [
+            { text: `"당연하지! 너랑 있으면 시간 가는 줄 모르겠어."`, delta: 15, reply: `${t}의 눈빛이 한층 따뜻해진다.` },
+            { text: `"음, 조금 피곤하긴 한데 잠깐만 있을게."`, delta: 0, reply: `${t}이(가) 살짝 아쉬운 듯 미소 짓는다. "무리하지 마."` }
+          ]
+        },
+        {
+          narration: `가까이 다가온 ${t}에게서 은은한 향기가 느껴진다.`,
+          dialogue: tone.mid,
+          choices: [
+            { text: `살짝 눈을 맞추며 웃는다.`, delta: 15, reply: `${t}이(가) 시선을 피하지 않고 깊게 바라본다.` },
+            { text: `"에이, 별말씀을." 하고 장난스럽게 넘긴다.`, delta: 5, reply: `${t}이(가) 피식 웃으며 고개를 젓는다.` }
+          ]
+        },
+        {
+          narration: `문득 바람이 불어와 ${u}의 머리카락을 살짝 흩뜨린다.`,
+          dialogue: `"가만히 있어 봐." (${t}이(가) 조심스럽게 손을 뻗는다.)`,
+          choices: [
+            { text: `움직이지 않고 ${t}에게 맡긴다.`, delta: 15, reply: `손끝이 스치는 순간, 두 사람 모두 숨을 죽였다.` },
+            { text: `깜짝 놀라 한 걸음 물러난다.`, delta: -5, reply: `${t}이(가) 미안하다는 듯 손을 거둔다. "미안, 놀랐지?"` }
+          ]
+        },
+        {
+          narration: `어느새 밤하늘에 별이 하나둘 떠오른다. 헤어질 시간이 다가왔다.`,
+          dialogue: `"오늘... 나랑 있어서 어땠어?"`,
+          choices: [
+            { text: `"올해 들어 제일 설레는 하루였어."`, delta: 15, reply: `${t}의 귀끝이 붉어진다.` },
+            { text: `"재밌었어! 다음에 또 보자."`, delta: 5, reply: `${t}이(가) 미소 지으며 고개를 끄덕인다.` }
+          ]
+        },
+        {
+          narration: `${t}이(가) 조용히 숨을 고르며 ${u}의 이름을 부른다.`,
+          dialogue: tone.confess,
+          choices: [
+            { text: `"나도 좋아해, ${t}. 우리 오늘부터 1일이야."`, delta: 20, reply: `${t}이(가) 환하게 웃으며 조심스럽게 ${u}의 손을 잡는다.` },
+            { text: `"조금 더 천천히 알아가고 싶어."`, delta: 5, reply: `${t}이(가) 다정하게 웃으며 대답한다. "좋아, 네 속도에 맞출게."` }
+          ]
+        }
+      ];
+    }
+
+    function startGame() {
+      const pName = document.getElementById('player-name').value.trim();
+      const tName = document.getElementById('partner-name').value.trim();
+      state.playerName = pName || '지수';
+      state.partnerName = tName || '도윤';
+      state.personality = document.getElementById('partner-personality').value;
+      state.theme = document.getElementById('theme').value;
+      state.affection = 50;
+      state.step = 0;
+
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('game-screen').classList.remove('hidden');
+      document.getElementById('header-name').textContent = state.partnerName;
+      document.getElementById('avatar').textContent = state.partnerGender === 'female' ? '👩' : '🧑';
+      document.getElementById('chat-area').innerHTML = '';
+
+      updateAffectionUI();
+      renderStep();
+    }
+
+    function updateAffectionUI() {
+      const clamped = Math.max(0, Math.min(100, state.affection));
+      state.affection = clamped;
+      document.getElementById('affection-score').textContent = clamped;
+      document.getElementById('affection-bar').style.width = clamped + '%';
+    }
+
+    function addBubble(text, type) {
+      const area = document.getElementById('chat-area');
+      const div = document.createElement('div');
+      div.className = 'fade-in ';
+      if (type === 'narration') {
+        div.innerHTML = `<div class="text-center text-xs text-gray-500 italic my-2 px-3">${text}</div>`;
+      } else if (type === 'partner') {
+        div.innerHTML = `
+          <div class="flex items-start gap-2">
+            <div class="bg-white border border-indigo-100 text-gray-800 text-sm px-4 py-2.5 rounded-2xl rounded-tl-sm shadow-sm max-w-[85%]">
+              ${text}
+            </div>
+          </div>`;
+      } else if (type === 'player') {
+        div.innerHTML = `
+          <div class="flex justify-end">
+            <div class="bg-gradient-to-r from-pink-500 to-rose-400 text-white text-sm px-4 py-2.5 rounded-2xl rounded-tr-sm shadow-sm max-w-[85%]">
+              ${text}
+            </div>
+          </div>`;
+      }
+      area.appendChild(div);
+      area.scrollTop = area.scrollHeight;
+    }
+
+    function renderStep() {
+      const episodes = getEpisodes();
+      const actionArea = document.getElementById('action-area');
+      actionArea.innerHTML = '';
+
+      if (state.step >= episodes.length) {
+        renderEnding();
+        return;
+      }
+
+      document.getElementById('header-sub').textContent = `EP. ${state.step + 1} / ${episodes.length}`;
+      const ep = episodes[state.step];
+      addBubble(ep.narration, 'narration');
+      setTimeout(() => {
+        addBubble(ep.dialogue, 'partner');
+        ep.choices.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-white hover:bg-pink-50 border border-gray-200 hover:border-pink-300 text-sm text-gray-700 transition shadow-sm active:scale-[0.99]';
+          btn.textContent = c.text;
+          btn.onclick = () => {
+            actionArea.innerHTML = '';
+            addBubble(c.text, 'player');
+            state.affection += c.delta;
+            updateAffectionUI();
+            setTimeout(() => {
+              addBubble(c.reply, 'narration');
+              state.step++;
+              setTimeout(renderStep, 600);
+            }, 400);
+          };
+          actionArea.appendChild(btn);
+        });
+      }, 300);
+    }
+
+    function renderEnding() {
+      document.getElementById('header-sub').textContent = 'ENDING';
+      const score = state.affection;
+      let title = '';
+      let desc = '';
+      if (score >= 85) {
+        title = '💖 트루 엔딩: 완벽한 설렘의 시작';
+        desc = `${state.playerName}와(과) ${state.partnerName}의 마음이 하나로 닿았습니다. 앞으로의 계절이 더욱 따뜻할 거예요.`;
+      } else if (score >= 60) {
+        title = '🌸 굿 엔딩: 천천히 깊어지는 사이';
+        desc = `${state.partnerName}와(과) 기분 좋은 여운을 남기며 다음 만남을 약속했습니다.`;
+      } else {
+        title = '🍃 노말 엔딩: 엇갈린 타이밍';
+        desc = `아쉽게도 오늘은 거리가 조금 남았지만, 언젠가 다시 가까워질 날이 올지도 몰라요.`;
+      }
+
+      addBubble(`✨ ${title} (${score}점)`, 'narration');
+      addBubble(desc, 'partner');
+
+      const actionArea = document.getElementById('action-area');
+      actionArea.innerHTML = `
+        <button onclick="resetGame()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-500 to-pink-500 text-white font-semibold text-sm shadow-md hover:opacity-95 transition">
+          다른 설정으로 다시 플레이하기
+        </button>
+      `;
+    }
+
+    function resetGame() {
+      document.getElementById('game-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
